@@ -67,7 +67,7 @@ function ResponseCount({ onReady }: { onReady: (ready: boolean) => void }) {
   }, [onReady]);
 
   if (count != null && pilot > 0) return <div className="lab-count" role="status">
-    <p><strong>{(pilot + count).toLocaleString('en-IN')}</strong> {pilot + count === 1 ? 'response' : 'responses'} so far, including pilot data.</p>
+    <p><strong>{(pilot + count).toLocaleString('en-IN')}</strong> {pilot + count === 1 ? 'response' : 'responses'} so far.</p>
     <small>The count may take a few minutes to update.</small>
   </div>;
 

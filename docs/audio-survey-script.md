@@ -12,7 +12,7 @@ Dogs & Dow · /survey · v7 research preview
 
 | Counter state | Main line | Smaller line |
 | --- | --- | --- |
-| With pilot archive, example | **236** responses so far, including pilot data. | The count may take a few minutes to update. |
+| With pilot archive, example | **236** responses so far. | The count may take a few minutes to update. |
 | Loading | Counting responses… | Be the next to take part. |
 | No responses | **0** people have filled out the survey. | Be the 1st to take part. |
 | One response | **1** person has filled out the survey. | Be the 2nd to take part. |
