@@ -1,6 +1,28 @@
 import { get, list, put } from '@vercel/blob';
 
 const prefix = 'audio/v7/main/';
+// Only the verified, immutable pilot import is included. Other archives may
+// contain overlapping exports, simulations or unrelated survey versions.
+const pilotFile = 'audio/imports/eb2b1fc4346af057b5ae9cc24873e0b87300de3cd082630543e5b1c366faea6f.tsv';
+let pilotTotal: number | undefined;
+export async function pilotCount() {
+  if (pilotTotal !== undefined) return pilotTotal;
+  const result = await get(pilotFile, { access: 'private' });
+  if (result?.statusCode !== 200) return 0;
+  const [header, ...rows] = (await new Response(result.stream).text()).split(/\r?\n/);
+  const columns = header.split('\t');
+  const id = columns.indexOf('response_id');
+  const mode = columns.indexOf('mode');
+  const version = columns.indexOf('questionnaire_version');
+  const ids = new Set<string>();
+  for (const row of rows) {
+    const fields = row.split('\t');
+    if (fields[id] && fields[mode] === 'pilot' && fields[version] === 'v7') ids.add(fields[id]);
+  }
+  pilotTotal = ids.size;
+  return pilotTotal;
+}
+
 export async function mainCount() {
   let total = 0;
   let cursor: string | undefined;

@@ -6,9 +6,9 @@ Run `npm run dev` and open `/survey`. Vercel production serves the main survey. 
 
 ## Sessions and exports
 
-Production uses private, immutable objects under `audio/v7/main/sessions/` for the assignment and three locked decisions. Completed responses are saved once under `audio/v7/main/responses/`. The counter counts only completed objects and may lag by five minutes. Older Sheets data stays separate. The public site has no download or import endpoint.
+Production uses private, immutable objects under `audio/v7/main/sessions/` for the assignment and three locked decisions. Completed responses are saved once under `audio/v7/main/responses/`. The counter shows a total with separate figures for completed live responses and unique v7 pilot IDs from the designated archive. Live counts may lag by five minutes. Older Sheets data stays separate. The public site has no download or import endpoint.
 
-On the owner's computer, use Survey Data.cmd to download the 32-column live CSV or archive copied spreadsheet rows. Imports use a separate private prefix and never count as live submissions. The command needs a signed-in Vercel account with access to dogs-dow.
+On the owner's computer, use Survey Data.cmd to download the 32-column live CSV or archive copied spreadsheet rows. Imports use a separate private prefix and never count as live submissions. Additional archives do not automatically change the counter. The command needs a signed-in Vercel account with access to dogs-dow.
 
 Each completed session normally uses five advanced write operations. Abandoned sessions, retries, uncached counter requests and exports also use storage operations. Check usage in the Vercel dashboard before expanding recruitment.
 

@@ -29,7 +29,10 @@ test('production preserves locks and counts only confirmed responses', async () 
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:'16e9b379-03a0-421c-92ac-7626e7cbdf21',version:'v7',...input}),
   }));
-  expect(await (await GET()).json()).toEqual({count:0});
+  const archive = 'audio/imports/eb2b1fc4346af057b5ae9cc24873e0b87300de3cd082630543e5b1c366faea6f.tsv';
+  state.files.set(archive, ['response_id\tquestionnaire_version\tmode',
+    'a\tv7\tpilot','a\tv7\tpilot','b\tv7\tpilot','c\tv7\tdemo','d\tv6\tpilot',''].join('\r\n'));
+  expect(await (await GET()).json()).toEqual({count:0,pilot:2});
   const start={action:'assign',source:'direct',consent:true,selection:{interest:'Over-ear headphones'}};
   const first=await (await send(start)).json();
   expect(first.shelf.category).toBe('headphones');
@@ -45,8 +48,8 @@ test('production preserves locks and counts only confirmed responses', async () 
   state.fail=false;
   expect((await send(finish)).status).toBe(200);
   expect((await send(finish)).status).toBe(200);
-  expect(await (await GET()).json()).toEqual({count:1});
-  expect(state.files.size).toBe(5);
+  expect(await (await GET()).json()).toEqual({count:1,pilot:2});
+  expect(state.files.size).toBe(6);
   const raw = [...state.files.entries()].find(([key])=>key.includes('/responses/'))![1];
   expect(JSON.parse(raw)).toMatchObject({mode:'main',round2_source:'nirvana_in_band',switched_to_concept:true});
 });

@@ -49,12 +49,15 @@ function AmountField({ label, value, unknown, onChange }: { label: string; value
 
 function ResponseCount({ onReady }: { onReady: (ready: boolean) => void }) {
   const [count, setCount] = useState<number | null>();
+  const [pilot, setPilot] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/audio-survey', { signal: controller.signal, cache: 'no-store' })
-      .then(async response => response.ok ? (await response.json()).count : null)
-      .then(value => {
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
         if (controller.signal.aborted) return;
+        const value = data?.count;
+        setPilot(Number.isSafeInteger(data?.pilot) && data.pilot > 0 ? data.pilot : 0);
         const valid = Number.isSafeInteger(value) && value >= 0;
         setCount(valid ? value : null);
         onReady(valid);
@@ -62,6 +65,11 @@ function ResponseCount({ onReady }: { onReady: (ready: boolean) => void }) {
       .catch(() => { if (!controller.signal.aborted) { setCount(null); onReady(false); } });
     return () => controller.abort();
   }, [onReady]);
+
+  if (count != null && pilot > 0) return <div className="lab-count" role="status">
+    <p><strong>{(pilot + count).toLocaleString('en-IN')}</strong> survey records</p>
+    <small>{pilot.toLocaleString('en-IN')} archived pilot records · {count.toLocaleString('en-IN')} live {count === 1 ? 'response' : 'responses'}</small>
+  </div>;
 
   const next = (count ?? 0) + 1;
   const rule = new Intl.PluralRules('en', { type: 'ordinal' }).select(next);

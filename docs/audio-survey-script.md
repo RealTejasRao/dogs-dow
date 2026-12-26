@@ -8,10 +8,11 @@ Dogs & Dow · /survey · v7 research preview
 
 **A little help goes a long way.**
 
-> The public counter shows completed v7 submissions from private storage. It can take five minutes to update. The examples below show how the wording changes with the count.
+> The public total includes the designated pilot archive and completed live submissions, shown separately. The ordinal examples apply when there is no pilot count. It can take five minutes to update. The examples below show how the wording changes with the count.
 
 | Counter state | Main line | Smaller line |
 | --- | --- | --- |
+| With pilot archive, example | **236** survey records | 236 archived pilot records · 0 live responses |
 | Loading | Counting responses… | Be the next to take part. |
 | No responses | **0** people have filled out the survey. | Be the 1st to take part. |
 | One response | **1** person has filled out the survey. | Be the 2nd to take part. |

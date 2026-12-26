@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
 import { assign, classify } from '@/lib/audio-study';
-import { commitMain, mainCount, readMain } from '@/lib/audio-db';
+import { commitMain, mainCount, pilotCount, readMain } from '@/lib/audio-db';
 import { asksLoyalty, optionsFor, headphoneNote, proposedFeatures, otherPurchase, diagnostics, getSteps, historySchema, rounds, type Round, scenarioBudget, selection, stepIsComplete, version } from '@/lib/audio-survey';
 
 const requestSchema = z.discriminatedUnion('action', [
@@ -47,14 +47,18 @@ export async function GET() {
   const mode = surveyMode();
   if (!mode) return new Response(null, { status: 404 });
   let count: number | null = null;
+  let pilot = 0;
   try {
-    count = mode === 'main' ? await mainCount() :
-      (await readdir(path.join(process.cwd(), '.tools', 'audio-survey', version, mode, 'responses')))
+    if (mode === 'main') {
+      [count, pilot] = await Promise.all([mainCount(), pilotCount().catch(() => 0)]);
+    } else {
+      count = (await readdir(path.join(process.cwd(), '.tools', 'audio-survey', version, mode, 'responses')))
         .filter(name => name.endsWith('.json')).length;
+    }
   } catch (error) {
     if (mode !== 'main' && (error as NodeJS.ErrnoException).code === 'ENOENT') count = 0;
   }
-  return Response.json({ count }, { status: count === null ? 503 : 200, headers: {
+  return Response.json({ count, pilot }, { status: count === null ? 503 : 200, headers: {
     'Cache-Control': 'no-store',
     ...(mode === 'main' && count !== null ? { 'Vercel-CDN-Cache-Control': 'public, s-maxage=300' } : {}),
   } });
