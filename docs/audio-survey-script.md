@@ -8,7 +8,7 @@ Dogs & Dow · /survey · v7 research preview
 
 **A little help goes a long way.**
 
-> The counter uses completed responses from the active v7 Google Sheets tab. It excludes the header and blank rows. The examples below show how the wording changes with the count.
+> The public counter shows completed v7 submissions from private storage. It can take five minutes to update. The examples below show how the wording changes with the count.
 
 | Counter state | Main line | Smaller line |
 | --- | --- | --- |
@@ -505,11 +505,7 @@ Back to Dogs & Dow
 
 **Time is precious. Thank you for sharing yours :)**
 
-Your preview response has been recorded separately. This independent study explores how price, brand and features influence audio purchases. The new boAt range was hypothetical.
-
-> Only when Google Sheets has not confirmed the save
-
-Saved locally. Google Sheets hasn’t confirmed receipt yet. No need to submit again.
+Your response has been recorded. This independent study explores how price, brand and features influence audio purchases. The new boAt range was hypothetical.
 
 Back to Dogs & Dow
 

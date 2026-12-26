@@ -1,4 +1,3 @@
-import { GET, POST } from '@/app/api/audio-survey/route';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -102,69 +101,4 @@ test('count accepts zero and rejects unrelated or invalid totals', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ok:true,...result}));
     expect(await getAudioResponseCount('demo','v7')).toBe(result.count === 0 ? 0 : null);
   }
-});
-
-test('production stores locks remotely and requires confirmed main writes', async () => {
-  vi.stubEnv('NODE_ENV','production');
-  vi.stubEnv('VERCEL_ENV','preview');
-  expect((await GET()).status).toBe(404);
-  vi.stubEnv('VERCEL_ENV','production');
-  vi.stubEnv('AUDIO_SURVEY_WEBHOOK_URL','https://script.google.com/macros/s/test/exec');
-  vi.stubEnv('AUDIO_SURVEY_WEBHOOK_SECRET','test-secret');
-  const tabs = new Map<string,unknown[][]>();
-  const book = {
-    getSheetByName(name:string) {
-      const rows=tabs.get(name);
-      if (!rows) return;
-      return {
-        getLastRow:()=>rows.length, getLastColumn:()=>rows[0].length,
-        getMaxColumns:()=>50,setFrozenRows:vi.fn(),
-        appendRow:(row:unknown[])=>rows.push(row),
-        getRange:(r:number,c:number,h=1,w=1)=>({
-          setValue:(v:unknown)=>{ rows[r-1][c-1]=v; },
-          setValues:(v:unknown[][])=>{rows.push(...v);return {setFontWeight:vi.fn()};},
-          getValues:()=>rows.slice(r-1,r-1+h).map(row=>row.slice(c-1,c-1+w)),
-          createTextFinder:(id:string)=>({matchEntireCell:()=>({findNext:()=>{
-            const i=rows.findIndex(row=>row[0]===id);
-            return i<0?null:{getRow:()=>i+1};
-          }})}),
-        }),
-      };
-    },
-    insertSheet(name:string){tabs.set(name,[]);return this.getSheetByName(name);},
-  };
-  const post = runInNewContext(readFileSync('scripts/audio-survey-sheets.gs','utf8')+'\ndoPost',{
-    PropertiesService:{getScriptProperties:()=>({getProperty:()=> 'test-secret'})},
-    SpreadsheetApp:{openById:()=>book,flush:vi.fn()},
-    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:vi.fn()})},
-    ContentService:{MimeType:{},createTextOutput:(json:string)=>({setMimeType:()=>new Response(json)})},
-  });
-  let fail=true;
-  vi.stubGlobal('fetch',vi.fn(async (_,request)=>{
-    if(fail && JSON.parse(request.body).action==='append_v7') return Response.json({ok:false});
-    return post({postData:{contents:request.body,length:request.body.length}});
-  }));
-  const send=(input:object)=>POST(new Request('https://www.dogsanddow.com/api/audio-survey',{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({id:'16e9b379-03a0-421c-92ac-7626e7cbdf21',version:'v7',...input}),
-  }));
-  expect(await (await GET()).json()).toEqual({count:0});
-  const start={action:'assign',source:'direct',consent:true,selection:{interest:'Over-ear headphones'}};
-  const first=await (await send(start)).json();
-  expect(first.shelf.category).toBe('headphones');
-  expect(await (await send(start)).json()).toEqual(first);
-  for(const [i,choice] of ['sony','boat-eutopia-2-anc','boat-concept-headphones'].entries()){
-    const lock={action:'lock',round:'round'+(i+1),choice};
-    expect((await send(lock)).status).toBe(200);
-    expect((await (await send({...lock,choice:'none'})).json()).locked.choice).toBe(choice);
-  }
-  const finish={action:'finish',history:{purchased:false},answers:{confidence:'Not sure at all',realBudget:8000,
-    reason:'Additional functionality',wiredUse:'Never',laptopChoice:'Bluetooth',proof:'Not sure',age:'18–24',occupation:'Student'}};
-  expect((await send(finish)).status).toBe(503);
-  fail=false;
-  expect((await send(finish)).status).toBe(200);
-  expect((await send(finish)).status).toBe(200);
-  expect(await (await GET()).json()).toEqual({count:1});
-  expect([...tabs.keys()]).toEqual(['Audio Lab v7 sessions','Audio Lab v7 main']);
-  expect(tabs.get('Audio Lab v7 main')![1]).toHaveLength(32);
 });

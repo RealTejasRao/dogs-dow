@@ -19,7 +19,6 @@ const sections = ['Your next pair', 'The marketplace', 'Your decision', 'The det
 type Session = {
   id: string; version: string; step: Step; answers: Answers; shelf?: Shelf;
   followUp?: FollowUp; done?: 'screened' | 'completed'; progress: number;
-  sheetsPending?: boolean;
 };
 
 function Choices({ name, options, value, onChange, className = '' }: {
@@ -204,7 +203,7 @@ export function AudioSurvey({ headingFont, live }: { headingFont: string; live: 
           confidence, realBudget: realBudget ?? 'skipped',
           reason, wiredUse, laptopChoice, personalisation, switching, recommend, proof, age, occupation, region,
         } });
-        if (result.ok) setSession({ ...current, done: 'completed', answers: {}, sheetsPending: result.sheets === 'pending' });
+        if (result.ok) setSession({ ...current, done: 'completed', answers: {} });
       }
     } catch {
       setError('We couldn’t save this step. Your answers are still here. Please try again.');
@@ -374,7 +373,6 @@ export function AudioSurvey({ headingFont, live }: { headingFont: string; live: 
     <span className="lab-confirmation"><Check size={30} strokeWidth={3} aria-hidden="true" /></span>
     <h1 className={headingFont} ref={heading} tabIndex={-1}>Time is precious. Thank you for sharing <span>yours :)</span></h1>
     <p>{live ? 'Your response has been recorded.' : 'Your preview response has been recorded separately.'} This independent study explores how price, brand and features influence audio purchases. The new boAt range was hypothetical.</p>
-    {session.sheetsPending && <p role="status">Saved locally. Google Sheets hasn’t confirmed receipt yet. No need to submit again.</p>}
     <Link className="button lab-primary" href="/">Back to Dogs &amp; Dow <ArrowRight size={18} aria-hidden="true" /></Link>
   </div><div className="lab-thanks-image"><Image src={heroPhoto} alt="" fill sizes="(max-width: 760px) 100vw, 48vw" /></div></div>;
 

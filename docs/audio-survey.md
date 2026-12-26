@@ -2,25 +2,15 @@
 
 [Questionnaire](audio-survey-script.md) · [Product catalogue and source checks](audio-survey-catalogue.md)
 
-Run `npm run dev` and open `/survey`. Vercel production serves the main survey. Preview deployments return 404. Set both server-only webhook variables in Vercel Production and deploy the Apps Script before collecting responses. The Start button requires a successful main count. Earlier responses, including the original Google Sheet, remain separate.
+Run `npm run dev` and open `/survey`. Vercel production serves the main survey. Preview deployments return 404. Vercel supplies BLOB_READ_WRITE_TOKEN through the production-only private Blob store. Keep this credential server-side.
 
 ## Sessions and exports
 
-### Google Sheets
+Production uses private, immutable objects under `audio/v7/main/sessions/` for the assignment and three locked decisions. Completed responses are saved once under `audio/v7/main/responses/`. The counter counts only completed objects and may lag by five minutes. Older Sheets data stays separate. The public site has no download or import endpoint.
 
-New v7 tabs have 32 columns ending in `round3_clicks`. Deploy the updated script before deleting the trailing `response_json` column from existing v7 tabs. New submissions leave that column blank until it is deleted. Development keeps full records locally. Production stores assignments and round locks in the private Audio Lab v7 sessions tab and confirms completion only after Audio Lab v7 main acknowledges the response. Keep spreadsheet access restricted. Leave previous versions unchanged. For a pending v6 retry only, append `v6` after the response ID in the command below.
+On the owner's computer, use Survey Data.cmd to download the 32-column live CSV or archive copied spreadsheet rows. Imports use a separate private prefix and never count as live submissions. The command needs a signed-in Vercel account with access to dogs-dow.
 
-The landing page counts populated response IDs in the active v7 tab only, excluding the header and blank rows. Older deployments that return the original tab's count without confirming the requested mode show “Response count unavailable” until updated.
-
-In development, after the local file is committed, the server posts the saved response to the web app configured by `AUDIO_SURVEY_WEBHOOK_URL` and `AUDIO_SURVEY_WEBHOOK_SECRET`. Update the existing Apps Script deployment with [the server script](../scripts/audio-survey-sheets.gs) using Deploy → Manage deployments → Edit → New version → Deploy. The deployment URL and script property remain unchanged.
-
-The script creates `Audio Lab v7 demo` and `Audio Lab v7 pilot` on first use. The original response tab is unchanged. A pending warning means the local copy exists but Sheets has not acknowledged it. To retry an individual record, use the file name without its extension as the ID. Replace demo with pilot for pilot records.
-
-```sh
-node --env-file=.env.local scripts/sync-audio-response.mjs demo <response-id>
-```
-
-Retries are deduplicated by ID. Automated browser tests should use a separate local server with both webhook settings empty to avoid sending test rows.
+Each completed session normally uses five advanced write operations. Abandoned sessions, retries, uncached counter requests and exports also use storage operations. Check usage in the Vercel dashboard before expanding recruitment.
 
 The development server defaults to demo. `AUDIO_SURVEY_MODE=pilot` selects a separate pilot folder. Start creates a fresh random ID. Resume survey restores the unfinished v7 draft in the same tab. Completion clears the draft. Neither category ends the survey. Either assigns a category with equal probability.
 

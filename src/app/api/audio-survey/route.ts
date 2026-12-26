@@ -1,9 +1,9 @@
-import { link, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
 import { assign, classify } from '@/lib/audio-study';
-import { getAudioResponseCount, mainSession, syncAudioResponse } from '@/lib/audio-sheets.mjs';
+import { commitMain, mainCount, readMain } from '@/lib/audio-db';
 import { asksLoyalty, optionsFor, headphoneNote, proposedFeatures, otherPurchase, diagnostics, getSteps, historySchema, rounds, type Round, scenarioBudget, selection, stepIsComplete, version } from '@/lib/audio-survey';
 
 const requestSchema = z.discriminatedUnion('action', [
@@ -44,9 +44,20 @@ const surveyMode = () => process.env.NODE_ENV === 'production'
   : process.env.AUDIO_SURVEY_MODE === 'pilot' ? 'pilot' : 'demo';
 
 export async function GET() {
-  if (!surveyMode()) return new Response(null, { status: 404 });
-  const count = await getAudioResponseCount(surveyMode(), version);
-  return Response.json({ count }, { status: count === null ? 503 : 200, headers: { 'Cache-Control': 'no-store' } });
+  const mode = surveyMode();
+  if (!mode) return new Response(null, { status: 404 });
+  let count: number | null = null;
+  try {
+    count = mode === 'main' ? await mainCount() :
+      (await readdir(path.join(process.cwd(), '.tools', 'audio-survey', version, mode, 'responses')))
+        .filter(name => name.endsWith('.json')).length;
+  } catch (error) {
+    if (mode !== 'main' && (error as NodeJS.ErrnoException).code === 'ENOENT') count = 0;
+  }
+  return Response.json({ count }, { status: count === null ? 503 : 200, headers: {
+    'Cache-Control': 'no-store',
+    ...(mode === 'main' && count !== null ? { 'Vercel-CDN-Cache-Control': 'public, s-maxage=300' } : {}),
+  } });
 }
 
 async function processSurvey(id: string, input: z.infer<typeof requestSchema>) {
@@ -68,7 +79,7 @@ async function processSurvey(id: string, input: z.infer<typeof requestSchema>) {
     };
     if (!live) await mkdir(directory, { recursive: true });
     const record: typeof proposed = live
-      ? (await mainSession(id, 'assignment', proposed)).assignment
+      ? await commitMain('sessions/' + id + '/assignment.json', proposed)
       : await commit(assignmentFile, proposed);
     if (JSON.stringify(input.selection) !== JSON.stringify(record.selection)) return invalid();
     if (!record.assignment) return Response.json({ screenedOut: true });
@@ -77,10 +88,10 @@ async function processSurvey(id: string, input: z.infer<typeof requestSchema>) {
   }
 
   type Stored = { assignment: Assignment | null };
-  const remote: ({assignment: Stored} & Partial<Record<Round, Locked>>) | undefined =
-    live ? await mainSession(id, 'read', undefined) : undefined;
-  const record = remote ? remote.assignment : await read<Stored>(assignmentFile);
-  const previous = (round: Round) => remote ? remote[round] : read<Locked>(lockFile(round));
+  const record = live ? await readMain<Stored>('sessions/' + id + '/assignment.json') : await read<Stored>(assignmentFile);
+  const previous = (round: Round) => live
+    ? readMain<Locked>('sessions/' + id + '/' + round + '.json')
+    : read<Locked>(lockFile(round));
   if (!record?.assignment) return invalid();
   const { category, shelves, concept } = record.assignment;
   if (input.action === 'lock') {
@@ -96,7 +107,7 @@ async function processSurvey(id: string, input: z.infer<typeof requestSchema>) {
       selectedPrice: selected?.price ?? (typeof other?.price === 'number' ? other.price : null), other,
       clicks: input.clicks, lockedAt: now(),
     };
-    const locked: Locked = live ? (await mainSession(id, round, proposed))[round] : await commit(lockFile(round), proposed);
+    const locked: Locked = live ? await commitMain('sessions/' + id + '/' + round + '.json', proposed) : await commit(lockFile(round), proposed);
     const next = rounds[index + 1];
     if (next) return Response.json({ locked, shelf: { category, products: shelves[next] } });
     return Response.json({ locked, followUp: { concept } });
@@ -123,17 +134,12 @@ async function processSurvey(id: string, input: z.infer<typeof requestSchema>) {
     },
   };
   if (live) {
-    if (await syncAudioResponse(completed) !== 'synced') {
-      return Response.json({ ok: false }, { status: 503 });
-    }
-    return Response.json({ ok: true, sheets: 'synced' });
+    await commitMain('responses/' + id + '.json', completed);
+  } else {
+    await mkdir(path.dirname(responseFile), { recursive: true });
+    await commit(responseFile, completed);
   }
-  await mkdir(path.dirname(responseFile), { recursive: true });
-  const saved = await commit(responseFile, completed);
-  // Always retry the committed record, even if a browser submits different answers.
-  const sheets = await syncAudioResponse(saved);
-  if (sheets === 'pending') console.warn('Audio survey saved locally. Google Sheets sync pending.');
-  return Response.json({ ok: true, sheets });
+  return Response.json({ ok: true });
 }
 
 export async function POST(request: Request) {
