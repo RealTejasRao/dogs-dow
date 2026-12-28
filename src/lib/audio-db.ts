@@ -1,14 +1,15 @@
 import { get, list, put } from '@vercel/blob';
 
 const prefix = 'audio/v7/main/';
-// Only the verified, immutable pilot import is included. Other archives may
-// contain overlapping exports, simulations or unrelated survey versions.
-const pilotFile = 'audio/imports/eb2b1fc4346af057b5ae9cc24873e0b87300de3cd082630543e5b1c366faea6f.tsv';
+// Only include verified pilot batches. Other imports can contain test data.
+const pilotFiles = [
+  'audio/imports/eb2b1fc4346af057b5ae9cc24873e0b87300de3cd082630543e5b1c366faea6f.tsv',
+  'audio/imports/715a42bc12e8500b1751f71a05eb9aba000ed3a3b59c6db164041057b3b76491.tsv',
+];
 let pilotTotal: number | undefined;
-export async function pilotCount() {
-  if (pilotTotal !== undefined) return pilotTotal;
+async function pilotIds(pilotFile: string) {
   const result = await get(pilotFile, { access: 'private' });
-  if (result?.statusCode !== 200) return 0;
+  if (result?.statusCode !== 200) return null;
   const [header, ...rows] = (await new Response(result.stream).text()).split(/\r?\n/);
   const columns = header.split('\t');
   const id = columns.indexOf('response_id');
@@ -19,6 +20,15 @@ export async function pilotCount() {
     const fields = row.split('\t');
     if (fields[id] && fields[mode] === 'pilot' && fields[version] === 'v7') ids.add(fields[id]);
   }
+  return ids;
+}
+
+export async function pilotCount() {
+  if (pilotTotal !== undefined) return pilotTotal;
+  const batches = await Promise.all(pilotFiles.map(file => pilotIds(file).catch(() => null)));
+  const ids = new Set<string>();
+  for (const batch of batches) batch?.forEach(id => ids.add(id));
+  if (batches.includes(null)) return ids.size;
   pilotTotal = ids.size;
   return pilotTotal;
 }
