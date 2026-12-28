@@ -5,6 +5,7 @@ const prefix = 'audio/v7/main/';
 const pilotFiles = [
   'audio/imports/eb2b1fc4346af057b5ae9cc24873e0b87300de3cd082630543e5b1c366faea6f.tsv',
   'audio/imports/715a42bc12e8500b1751f71a05eb9aba000ed3a3b59c6db164041057b3b76491.tsv',
+  'audio/imports/fd5d8e9fbb5476613527a580cb83b820d89cd7729d85fe1fe3cf7de5659646c4.tsv',
 ];
 let pilotTotal: number | undefined;
 async function pilotIds(pilotFile: string) {
