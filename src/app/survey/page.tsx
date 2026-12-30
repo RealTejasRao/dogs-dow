@@ -6,6 +6,7 @@ import './audio-survey.css';
 
 export const metadata = {
   ...pageMetadata('/survey', 'The Audio Purchase Lab', 'Explore a simulated audio marketplace in an independent Dogs & Dow research study.'),
+  title: { absolute: 'IITG Survey' },
   robots: { index: false, follow: true },
 };
 
