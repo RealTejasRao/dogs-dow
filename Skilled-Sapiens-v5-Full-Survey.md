@@ -4,7 +4,7 @@
 
 We are conducting academic research to understand the career development and entrepreneurship needs of individuals across Asia. This survey takes approximately 2–3 minutes. Responses will be used for research purposes only.
 
-**8 questions · Optional follow-up**
+**8 questions**
 
 ☐ I’m 18 or older and agree to participate.
 
@@ -19,7 +19,7 @@ Select **Start** after confirming eligibility. Each required question accepts on
 | Vietnam | Q3, no plans to start or grow a business | Access to practical mentoring | Six weeks, VND 990,000 |
 | Indonesia | Q3, no plans to start or grow a business | Access to university or government support | Six weeks, IDR 599,000 |
 
-Only **Other** in Q1 ends the survey immediately. Choosing **Other** for professional status or a challenge continues the survey. Choosing less than two years or eight or more years of experience also continues. All eligible paths end with the optional interview invitation.
+Only **Other** in Q1 ends the survey immediately. Choosing **Other** for professional status or a challenge continues the survey. Choosing less than two years or eight or more years of experience also continues. All eligible paths end at Q8.
 
 ## Country screening
 
@@ -259,19 +259,9 @@ Proposed six-week, small-group programme · Vietnam sees VND 990,000 and Indones
 | The programme would not address my needs. | `The programme would not address my needs.` |
 | I would have no major hesitation. | `I would have no major hesitation.` |
 
-## Optional follow-up
+## Submission
 
-**Would you be open to a short follow-up interview about your career or entrepreneurial experiences?**
-
-| Choice | N · interview_interest | O · interview_email |
-| --- | --- | --- |
-| Yes | `Yes` | Email as entered, trimmed, or blank |
-| No | `No` | Blank |
-| Skip or clear answer | Blank | Blank |
-
-Only Yes reveals “Email address (optional)”. The notice reads “If you provide an email, it will be stored with your answers and used only to arrange a research interview.” Clearing the answer or switching to No clears the email.
-
-Choose **Submit response**. While saving, the button reads “Saving…”. On success, respondents see “Time is precious. Thank you for sharing yours :)” and “Your response has been recorded.” A failed confirmation allows retry with the same ID.
+After answering Q8, choose **Submit response**. While saving, the button reads “Saving…”. On success, respondents see “Time is precious. Thank you for sharing yours :)” and “Your response has been recorded.” A failed confirmation allows retry with the same ID.
 
 ## Google Sheets column guide
 
@@ -290,8 +280,8 @@ Choose **Submit response**. While saving, the button reads “Saving…”. On s
 | K | `survey_version` | `v5` |
 | L | `currency` | `AED`, `SGD`, `VND` or `IDR` |
 | M | `proposed_price` | Fixed price shown, stored as text including any comma |
-| N | `interview_interest` | `Yes`, `No` or an empty cell |
-| O | `interview_email` | Optional email with consent, otherwise empty |
+| N | `interview_interest` | Reserved for older responses. Blank for new submissions. |
+| O | `interview_email` | Reserved for older responses. Blank for new submissions. |
 
 **Interpreting Q7.** The amount in M is the price each person saw. Use I to distinguish willingness to enrol at that price from sponsorship, free alternatives, independent learning, uncertainty and no participation.
 

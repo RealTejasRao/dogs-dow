@@ -4,7 +4,7 @@ Open `/survey2`. Local and preview builds validate submissions without sending a
 
 ## Survey v5
 
-See [the full questionnaire and cell values](../Skilled-Sapiens-v5-Full-Survey.md). Keep the sheet private. Survey v5 reads only rows marked v5 in K from the hidden Responses tab. Its original headers are required by Apps Script. Never use the hidden headers to interpret answers. The email field is optional and appears only with interview consent.
+See [the full questionnaire and cell values](../Skilled-Sapiens-v5-Full-Survey.md). Keep the sheet private. Survey v5 reads only rows marked v5 in K from the hidden Responses tab. Its original headers are required by Apps Script. Never use the hidden headers to interpret answers. The last two columns remain blank on new responses.
 
 ## Connect the private spreadsheet
 
@@ -14,4 +14,4 @@ See [the full questionnaire and cell values](../Skilled-Sapiens-v5-Full-Survey.m
 4. Set the production-only Vercel variable `CAREER_SHEETS_URL` to the deployment URL ending in `/exec`. Set `CAREER_SHEETS_KEY` to the contents of `.tools/career/key` as a sensitive variable. Redeploy after configuration. Never put the key in client code.
 5. To verify without adding rows, send an authenticated JSON POST with action `check` and the private key in the `key` field from a trusted server. Expect `{"ok":true}`.
 
-The website checks self-declared eligibility (age 18 or older), country and the applicable experience or business-stage screen. Each completed response has a random ID for retry protection. Currency and proposed price are stored as separate text values. An optional interview email is saved with answers only if the respondent selects Yes and supplies an address.
+The website checks self-declared eligibility (age 18 or older), country and the applicable experience or business-stage screen. Each completed response has a random ID for retry protection. Currency and proposed price are stored as separate text values. Submissions end at Q8.

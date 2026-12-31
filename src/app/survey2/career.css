@@ -85,19 +85,3 @@
   margin: 6px 0 0;
   padding-left: 18px;
 }
-.career-email {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0;
-  max-width: 520px;
-}
-.career-email input {
-  font: inherit;
-  border: 1px solid #999;
-  padding: 12px;
-  width: 100%;
-}
-.career-email small {
-  color: var(--lab-muted);
-  line-height: 1.5;
-}

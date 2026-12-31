@@ -4,10 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { description, title, markets, pathFor, screenedOut, interview } from '@/lib/career-survey';
+import { description, title, markets, pathFor, screenedOut } from '@/lib/career-survey';
 import photo from '../../../public/images/collaboration.jpg';
 
-const sections = ['About you', 'Your goals', 'Previous support', 'Programme choice', 'Follow-up'];
+const sections = ['About you', 'Your goals', 'Previous support', 'Programme choice'];
 const empty = (): string[] => [];
 
 export function CareerSurvey({
@@ -22,7 +22,6 @@ export function CareerSurvey({
   const [step, go] = useState(-1);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [answers, setAnswers] = useState(empty);
-  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const id = useRef('');
@@ -37,9 +36,9 @@ export function CareerSurvey({
   const country = answers[0];
   const market = markets.find((m) => m.name === country);
   const selected = answers[step];
-  const last = step === 8;
-  const q = last ? interview : pathFor(country)[step];
-  const end = step === 9;
+  const last = step === 7;
+  const q = pathFor(country)[step];
+  const end = step === 8;
   const screened = step === -2;
   const section = Math.floor(step / 2);
 
@@ -76,7 +75,7 @@ export function CareerSurvey({
             <>
               <div className="lab-count">
                 <p>{description}</p>
-                <small>8 questions · Optional follow-up{preview ? ' · Preview only' : ''}</small>
+                <small>8 questions{preview ? ' · Preview only' : ''}</small>
               </div>
               {available ? (
                 <form
@@ -115,22 +114,19 @@ export function CareerSurvey({
   function choose(value: string) {
     if (step === 0 && country !== value) {
       setAnswers([value]);
-      setEmail('');
     } else {
       const next = answers.slice();
       next[step] = value;
       setAnswers(next);
-      if (last) setEmail('');
     }
     setError('');
   }
 
   async function advance() {
     if (busy.current) return;
-    if (!last && !selected) return setError('Choose an option to continue.');
+    if (!selected) return setError('Choose an option to continue.');
     setError('');
     if (screenedOut(answers.slice(0, step + 1))) {
-      setEmail('');
       setAnswers(empty());
       go(-2);
       return;
@@ -148,16 +144,13 @@ export function CareerSurvey({
         body: JSON.stringify({
           id: id.current,
           ageConfirmed,
-          answers: answers.slice(0, 8),
-          followUp: selected || '',
-          email: selected === 'Yes' ? email.trim() : '',
+          answers,
         }),
         signal: AbortSignal.timeout(24000),
       });
       if (!res.ok || !(await res.json()).ok) throw Error();
       setAnswers(empty());
-      setEmail('');
-      go(9);
+      go(8);
     } catch {
       setError('We couldn’t confirm your submission. Your answers are still here. Please try again.');
     } finally {
@@ -184,7 +177,7 @@ export function CareerSurvey({
       <div className="lab-workspace">
         <div className="lab-progress">
           <span>{sections[section]}</span>
-          <span>{last ? 'Optional' : 'Question ' + (step + 1) + ' of 8'}</span>
+          <span>{'Question ' + (step + 1) + ' of 8'}</span>
           <progress value={Math.min(8, step + 1)} max={8} aria-label="Survey progress" />
         </div>
         <form
@@ -217,7 +210,7 @@ export function CareerSurvey({
               {q.title}
             </h1>
             <p className="lab-question-intro" id="career-help" aria-live="polite">
-              {last ? 'You can submit without answering. ' : q.hint || 'Choose one option.'}
+              {q.hint || 'Choose one option.'}
             </p>
             <fieldset
               className="lab-question-content"
@@ -249,30 +242,6 @@ export function CareerSurvey({
                 })}
               </div>
             </fieldset>
-            {last && selected && (
-              <button type="button" className="lab-back" disabled={saving} onClick={() => choose('')}>
-                Clear answer
-              </button>
-            )}
-            {last && selected === 'Yes' && (
-              <label className="career-email">
-                Email address (optional)
-                <input
-                  type="email"
-                  autoComplete="email"
-                  maxLength={254}
-                  disabled={saving}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  pattern="[^=+@\-].*"
-                  aria-describedby="contact-note"
-                />
-                <small id="contact-note">
-                  If you provide an email, it will be stored with your answers and used only to arrange a
-                  research interview.
-                </small>
-              </label>
-            )}
           </div>
           {error && (
             <p role="alert" className="lab-error">

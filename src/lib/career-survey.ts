@@ -6,10 +6,6 @@ export const countryQuestion: Question = {
   title: 'Which country are you currently based in?',
   options: ['United Arab Emirates', 'Singapore', 'Vietnam', 'Indonesia', 'Other'],
 };
-export const interview: Question = {
-  title: 'Would you be open to a short follow-up interview about your career or entrepreneurial experiences?',
-  options: ['Yes', 'No'],
-};
 const career = {
   name: 'Career Transition Programme',
   duration: 'Proposed four-week, small-group programme',
@@ -266,7 +262,7 @@ export function screenedOut(answers: string[]) {
     ? answers[1] === professionalQuestions[0].options[0]
     : answers[2] === businessQuestions[1].options.at(-1);
 }
-export function responseRow(id: string, answers: string[], followUp: string, email: string) {
+export function responseRow(id: string, answers: string[]) {
   const market = markets.find((m) => m.name === answers[0]);
   const path = pathFor(answers[0]);
   if (
@@ -276,7 +272,6 @@ export function responseRow(id: string, answers: string[], followUp: string, ema
     !path.every((q, i) => q.options.includes(answers[i]))
   )
     return null;
-  if (!['', 'Yes', 'No'].includes(followUp) || (email && followUp !== 'Yes')) return null;
   const [currency, price] = market.price.split(' ');
   return [
     id,
@@ -286,7 +281,8 @@ export function responseRow(id: string, answers: string[], followUp: string, ema
     'v5',
     currency,
     price,
-    followUp,
-    email,
+    // Preserve the existing sheet layout without collecting contact details.
+    '',
+    '',
   ];
 }

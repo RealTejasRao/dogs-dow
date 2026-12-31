@@ -25,23 +25,16 @@ for (const [country, local, price] of [
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await (i === 1 ? choices.filter({ hasText: country }) : choices.nth(i === 2 ? 1 : 0)).click();
-      await next.click();
+      if (i === 8) {
+        await expect(next).toContainText('Submit response');
+        const posted = page.waitForRequest((r) => r.url().endsWith('/api/career-survey'));
+        await next.click();
+        const payload = (await posted).postDataJSON();
+        expect(payload.answers).toHaveLength(8);
+        expect(payload).not.toHaveProperty('email');
+        expect(payload).not.toHaveProperty('followUp');
+      } else await next.click();
     }
-    const field = page.locator('input[type=email]');
-    if (country !== 'Singapore') {
-      await choices.first().click();
-      await expect(field).toBeVisible();
-      if (country !== 'Vietnam') await field.fill('preview@example.org');
-      if (country === 'Indonesia') {
-        await choices.last().click();
-        await expect(field).toHaveCount(0);
-      }
-    }
-    const posted = page.waitForRequest((r) => r.url().endsWith('/api/career-survey'));
-    await next.click();
-    expect((await posted).postDataJSON().email).toBe(
-      country === 'United Arab Emirates' ? 'preview@example.org' : '',
-    );
     await expect(page.getByText('Preview complete. No answers were saved.')).toBeVisible();
   });
 }
