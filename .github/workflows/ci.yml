@@ -11,8 +11,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: npm
+      - name: Use the pinned npm version
+        run: |
+          npm install --global "$(node -p "require('./package.json').packageManager")"
+          node --version
+          npm --version
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
