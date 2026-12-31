@@ -1,78 +1,67 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { POST } from '@/app/api/career-survey/route';
-import { markets, options, questions, responseRow } from '@/lib/career-survey';
+import { markets, pathFor, responseRow } from '@/lib/career-survey';
 const id = crypto.randomUUID();
-const answers = questions.map((_, i) => [options(i, 'Singapore')[0]]);
-const submit = (values: string[][], ageConfirmed = true) =>
+const valid = (country: string) =>
+  pathFor(country).map((q, i) => (i === 0 ? country : q.options[i === 1 ? 1 : 0]));
+const submit = (answers: string[], followUp = '', email = '', ageConfirmed = true) =>
   POST(
     new Request('http://localhost/api/career-survey', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id, ageConfirmed, answers: values }),
+      body: JSON.stringify({ id, ageConfirmed, answers, followUp, email }),
     }),
   );
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
-test.each(markets)('only accepts $name brackets and records currency', ({ name, currency, prices }) => {
-  const a = answers.slice();
-  a[0] = [name];
-  a[3] = [options(3, name)[0]];
-  for (const price of ['Free only', ...prices, 'Unsure']) {
-    a[7] = [price];
-    const row = responseRow(id, a);
-    expect(row).toHaveLength(15);
-    expect(row?.slice(-3)).toEqual([currency, price, a[8][0]]);
-  }
-  a[7] = [name === 'Vietnam' ? '2M+' : '5M+'];
-  expect(responseRow(id, a)).toBeNull();
+test.each(markets)('$name validates the full local path', ({ name, price, programme }) => {
+  const a = valid(name);
+  expect(a).toHaveLength(8);
+  expect(responseRow(id, a, 'Yes', 'test@example.org')).toEqual([
+    id,
+    name === 'United Arab Emirates' ? 'UAE' : name,
+    programme.name,
+    ...a.slice(1),
+    'v5',
+    ...price.split(' '),
+    'Yes',
+    'test@example.org',
+  ]);
+  expect(responseRow(id, a, '', '')?.slice(-2)).toEqual(['', '']);
+  const foreign = markets.find((m) => m.name !== name)!;
+  a[5] = foreign.local.options[0];
+  expect(responseRow(id, a, '', '')).toBeNull();
 });
-test('rejects ineligible or invalid entries and isolates previews', async () => {
-  vi.stubEnv('VERCEL_ENV', 'preview');
+test('screens out ineligible answers and rejects wrong contact consent', async () => {
+  const a = valid('Singapore');
+  expect((await submit(a, '', '', false)).status).toBe(400);
+  expect((await submit(['Other', ...a.slice(1)])).status).toBe(400);
+  for (const m of markets) {
+    const x = valid(m.name);
+    const career = m.price.startsWith('SGD') || m.price.startsWith('AED');
+    const i = career ? 1 : 2;
+    x[i] = pathFor(m.name)[i].options[career ? 0 : 5];
+    expect((await submit(x)).status).toBe(400);
+  }
+  for (const [choice, email] of [
+    ['No', 'test@example.org'],
+    ['', 'test@example.org'],
+    ['Yes', 'invalid'],
+    ['Yes', '=x@example.org'],
+  ])
+    expect((await submit(a, choice, email)).status).toBe(400);
+});
+test('preview never sends and contact is optional', async () => {
   const send = vi.fn();
   vi.stubGlobal('fetch', send);
-  expect((await submit(answers, false)).status).toBe(400);
-  for (const country of ['India', 'Other'])
-    expect((await submit([[country], ...answers.slice(1)])).status).toBe(400);
-  for (const i of [2, 3, 5, 6, 9]) {
-    const a = answers.slice();
-    a[i] = options(i, 'Singapore').slice(0, (questions[i].max ?? 1) + 1);
-    expect((await submit(a)).status).toBe(400);
-    a[i] = [options(i, 'Singapore')[0], options(i, 'Singapore').at(-1)!];
-    expect((await submit(a)).status).toBe(400);
-    a[i] = [...answers[i], ...answers[i]];
-    expect((await submit(a)).status).toBe(400);
-  }
-  expect(await (await submit(answers)).json()).toEqual({ ok: true, preview: true });
+  vi.stubEnv('VERCEL_ENV', 'preview');
+  for (const answer of ['Yes', 'No', ''])
+    expect(await (await submit(valid('Indonesia'), answer)).json()).toEqual({ ok: true, preview: true });
   expect(send).not.toHaveBeenCalled();
 });
-test('maps scenario confidence and payment to v4 without mixing country paths', () => {
-  const a = answers.slice();
-  a[5] = options(5).slice(0, 2);
-  for (const confidence of options(9)) {
-    a[9] = [confidence];
-    expect(responseRow(id, a)).toEqual([
-      id,
-      'Singapore',
-      'Career Transition',
-      confidence,
-      a[1][0],
-      a[2][0],
-      a[3][0],
-      a[4][0],
-      ...a[5],
-      'v4',
-      a[6][0],
-      'SGD',
-      'Free only',
-      a[8][0],
-    ]);
-  }
-  a[3] = [options(3, 'Indonesia')[0]];
-  expect(responseRow(id, a)).toBeNull();
-});
-test('production requires confirmation and reuses the row ID on retry', async () => {
+test('live requires confirmation and reuses the ID', async () => {
   vi.stubEnv('NODE_ENV', 'production');
   vi.stubEnv('VERCEL_ENV', 'production');
   vi.stubEnv('CAREER_SHEETS_URL', 'https://script.google.com/macros/s/example/exec');
@@ -82,7 +71,9 @@ test('production requires confirmation and reuses the row ID on retry', async ()
     .mockResolvedValueOnce(Response.json({ ok: false }))
     .mockResolvedValueOnce(Response.json({ ok: true }));
   vi.stubGlobal('fetch', send);
-  expect((await submit(answers)).status).toBe(503);
-  expect((await submit(answers)).status).toBe(200);
-  for (const [, init] of send.mock.calls) expect(JSON.parse(init.body).row).toEqual(responseRow(id, answers));
+  const a = valid('Vietnam');
+  expect((await submit(a)).status).toBe(503);
+  expect((await submit(a)).status).toBe(200);
+  for (const [, init] of send.mock.calls)
+    expect(JSON.parse(init.body).row).toEqual(responseRow(id, a, '', ''));
 });

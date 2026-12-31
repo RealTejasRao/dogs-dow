@@ -1,17 +1,13 @@
 import { pageMetadata } from '@/lib/seo';
-import { description } from '@/lib/career-survey';
+import { title, description } from '@/lib/career-survey';
 import { garet } from '../fonts';
 import { CareerSurvey } from './career-survey';
 import '../survey/audio-survey.css';
 import './career.css';
 
 export const metadata = {
-  ...pageMetadata(
-    '/skilled-sapiens-survey-iim-guwahati',
-    'Career & Entrepreneurship Development',
-    description,
-  ),
-  title: { absolute: 'Skilled Sapiens | Career & Entrepreneurship Development' },
+  ...pageMetadata('/skilled-sapiens-survey-iim-guwahati', title, description),
+  title: { absolute: title },
   robots: { index: false, follow: false },
 };
 

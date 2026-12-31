@@ -4,11 +4,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { description, questions, markets, options } from '@/lib/career-survey';
+import { description, title, markets, pathFor, screenedOut, interview } from '@/lib/career-survey';
 import photo from '../../../public/images/collaboration.jpg';
 
-const sections = ['About you', 'Goals and support', 'Programme preferences', 'Your decision'];
-const empty = () => questions.map((): string[] => []);
+const sections = ['About you', 'Your goals', 'Previous support', 'Programme choice', 'Follow-up'];
+const empty = (): string[] => [];
 
 export function CareerSurvey({
   font,
@@ -22,6 +22,7 @@ export function CareerSurvey({
   const [step, go] = useState(-1);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [answers, setAnswers] = useState(empty);
+  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const id = useRef('');
@@ -33,14 +34,14 @@ export function CareerSurvey({
       window.scrollTo(0, 0);
     }
   }, [step]);
-  const country = answers[0][0];
+  const country = answers[0];
   const market = markets.find((m) => m.name === country);
   const selected = answers[step];
-  const q = questions[step];
-  const end = step === questions.length;
+  const last = step === 8;
+  const q = last ? interview : pathFor(country)[step];
+  const end = step === 9;
   const screened = step === -2;
-  const section = step < 2 ? 0 : step < 4 ? 1 : step < 7 ? 2 : 3;
-  const last = step === questions.length - 1;
+  const section = Math.floor(step / 2);
 
   if (step < 0 || end)
     return (
@@ -56,16 +57,16 @@ export function CareerSurvey({
               ? 'Time is precious. Thank you for sharing yours :)'
               : screened
                 ? 'Thanks for your time.'
-                : 'Career & Entrepreneurship Development'}
+                : title}
           </h1>
           {end || screened ? (
             <>
               <p>
                 {screened
-                  ? 'This study is for people aged 18 or older living in Singapore, the UAE, Vietnam or Indonesia. No answers were saved.'
+                  ? 'This survey ends here for you. No answers were saved.'
                   : preview
                     ? 'Preview complete. No answers were saved.'
-                    : 'Your anonymous response has been recorded.'}
+                    : 'Your response has been recorded.'}
               </p>
               <Link className="button lab-primary" href="/">
                 Back to Dogs &amp; Dow <ArrowRight size={17} aria-hidden />
@@ -75,9 +76,7 @@ export function CareerSurvey({
             <>
               <div className="lab-count">
                 <p>{description}</p>
-                <small>
-                  {questions.length} questions · Anonymous{preview ? ' · Preview only' : ''}
-                </small>
+                <small>8 questions · Optional follow-up{preview ? ' · Preview only' : ''}</small>
               </div>
               {available ? (
                 <form
@@ -114,26 +113,24 @@ export function CareerSurvey({
     );
 
   function choose(value: string) {
-    const updated = !q.max
-      ? [value]
-      : selected.includes(value)
-        ? selected.filter((x) => x !== value)
-        : value === q.exclusive
-          ? [value]
-          : [...selected.filter((x) => x !== q.exclusive), value];
-    if (updated.length > (q.max ?? 1)) return;
-    const next = answers.slice();
-    next[step] = updated;
-    if (step === 0 && country !== value) next.fill([], 1);
-    setAnswers(next);
+    if (step === 0 && country !== value) {
+      setAnswers([value]);
+      setEmail('');
+    } else {
+      const next = answers.slice();
+      next[step] = value;
+      setAnswers(next);
+      if (last) setEmail('');
+    }
     setError('');
   }
 
   async function advance() {
     if (busy.current) return;
-    if (!selected.length) return setError('Choose an option to continue.');
+    if (!last && !selected) return setError('Choose an option to continue.');
     setError('');
-    if (step === 0 && country === 'Other') {
+    if (screenedOut(answers.slice(0, step + 1))) {
+      setEmail('');
       setAnswers(empty());
       go(-2);
       return;
@@ -148,12 +145,19 @@ export function CareerSurvey({
       const res = await fetch('/api/career-survey', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: id.current, ageConfirmed, answers }),
+        body: JSON.stringify({
+          id: id.current,
+          ageConfirmed,
+          answers: answers.slice(0, 8),
+          followUp: selected || '',
+          email: selected === 'Yes' ? email.trim() : '',
+        }),
         signal: AbortSignal.timeout(24000),
       });
       if (!res.ok || !(await res.json()).ok) throw Error();
       setAnswers(empty());
-      go(questions.length);
+      setEmail('');
+      go(9);
     } catch {
       setError('We couldn’t confirm your submission. Your answers are still here. Please try again.');
     } finally {
@@ -166,7 +170,7 @@ export function CareerSurvey({
     <div className="audio-lab lab-experience career">
       <aside className="lab-sidebar">
         <p className="eyebrow lab-kicker">
-          <span /> Skilled Sapiens
+          <span /> Research survey
         </p>
         <ol>
           {sections.map((label, i) => (
@@ -180,10 +184,8 @@ export function CareerSurvey({
       <div className="lab-workspace">
         <div className="lab-progress">
           <span>{sections[section]}</span>
-          <span>
-            Question {step + 1} of {questions.length}
-          </span>
-          <progress value={step + 1} max={questions.length} aria-label="Survey progress" />
+          <span>{last ? 'Optional' : 'Question ' + (step + 1) + ' of 8'}</span>
+          <progress value={Math.min(8, step + 1)} max={8} aria-label="Survey progress" />
         </div>
         <form
           onSubmit={(e) => {
@@ -192,17 +194,21 @@ export function CareerSurvey({
           }}
         >
           <div className="lab-question" key={step}>
-            {step === 1 && market && (
-              <div className="career-scenario" id="scenario">
-                <strong>
-                  {market.name} - {market.scenario}
-                </strong>
-                <p>{market.text}</p>
-                <p>Please answer the following questions considering this scenario.</p>
+            {step === 6 && market && (
+              <div className="career-scenario" id="concept">
+                <strong>{market.programme.name}</strong>
+                <p>
+                  {market.programme.duration} · <b>{market.price}</b>
+                </p>
+                <ul>
+                  {market.programme.features.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
             )}
             <h1
-              aria-describedby={step === 1 ? 'scenario' : undefined}
+              aria-describedby={step === 6 ? 'concept' : undefined}
               className={font}
               ref={heading}
               tabIndex={-1}
@@ -211,11 +217,7 @@ export function CareerSurvey({
               {q.title}
             </h1>
             <p className="lab-question-intro" id="career-help" aria-live="polite">
-              {q.max
-                ? `Select up to two. ${selected.length} selected.`
-                : step === 7
-                  ? `Choose one amount in ${market?.currency}.`
-                  : 'Choose one option.'}
+              {last ? 'You can submit without answering. ' : q.hint || 'Choose one option.'}
             </p>
             <fieldset
               className="lab-question-content"
@@ -224,16 +226,16 @@ export function CareerSurvey({
               aria-describedby="career-help"
             >
               <div className="lab-options">
-                {options(step, country).map((value) => {
-                  const checked = selected.includes(value);
+                {q.options.map((value) => {
+                  const checked = selected === value;
                   return (
                     <label className="lab-option" key={value}>
                       <input
-                        type={q.max ? 'checkbox' : 'radio'}
+                        type="radio"
                         name={'q' + step}
                         value={value}
                         checked={checked}
-                        disabled={!checked && value !== q.exclusive && selected.length === q.max}
+
                         onChange={() => choose(value)}
                       />
                       <span className="lab-mark" aria-hidden>
@@ -247,6 +249,30 @@ export function CareerSurvey({
                 })}
               </div>
             </fieldset>
+            {last && selected && (
+              <button type="button" className="lab-back" disabled={saving} onClick={() => choose('')}>
+                Clear answer
+              </button>
+            )}
+            {last && selected === 'Yes' && (
+              <label className="career-email">
+                Email address (optional)
+                <input
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  disabled={saving}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  pattern="[^=+@\-].*"
+                  aria-describedby="contact-note"
+                />
+                <small id="contact-note">
+                  If you provide an email, it will be stored with your answers and used only to arrange a
+                  research interview.
+                </small>
+              </label>
+            )}
           </div>
           {error && (
             <p role="alert" className="lab-error">

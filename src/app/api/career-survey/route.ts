@@ -1,11 +1,19 @@
 import { z } from 'zod';
-import { questions, responseRow } from '@/lib/career-survey';
+import { responseRow } from '@/lib/career-survey';
 
 const schema = z
   .object({
     id: z.uuidv4(),
     ageConfirmed: z.literal(true),
-    answers: z.array(z.array(z.string().max(120)).min(1).max(2)).length(questions.length),
+    answers: z.array(z.string().max(180)).length(8),
+    followUp: z.enum(['', 'Yes', 'No']),
+    email: z.union([
+      z.literal(''),
+      z
+        .email()
+        .max(254)
+        .refine((v) => !/^[=+@-]/.test(v)),
+    ]),
   })
   .strict();
 const fail = (status: number) => Response.json({ ok: false }, { status });
@@ -42,7 +50,7 @@ export async function POST(request: Request) {
   }
   const parsed = schema.safeParse(data);
   if (!parsed.success) return fail(400);
-  const row = responseRow(parsed.data.id, parsed.data.answers);
+  const row = responseRow(parsed.data.id, parsed.data.answers, parsed.data.followUp, parsed.data.email);
   if (!row) return fail(400);
   if (process.env.NODE_ENV !== 'production' || process.env.VERCEL_ENV !== 'production')
     return Response.json({ ok: true, preview: true });

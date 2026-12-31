@@ -1,204 +1,292 @@
+export const title = 'Career Development & Entrepreneurship in Asia';
 export const description =
-  'We are conducting academic research to understand how professional development and entrepreneurship programmes can better address customer needs. This survey takes approximately 3 minutes and is intended for respondents aged 18 or above.';
-const career = [
-  'Finding mentors from my target industry',
-  'Gaining practical industry experience',
-  'Building a relevant professional network',
-  'Understanding local employer requirements',
-  'Affording professional development programmes',
-  'Lack of personalised guidance',
-];
-const startup = [
-  'Finding experienced startup mentors',
-  'Validating my business idea',
-  'Accessing customers and business networks',
-  'Developing a viable business strategy',
-  'Affording entrepreneurship support',
-  'Accessing funding opportunities',
-];
-export const markets = [
+  'We are conducting academic research to understand the career development and entrepreneurship needs of individuals across Asia. This survey takes approximately 2–3 minutes. Responses will be used for research purposes only.';
+export type Question = { title: string; options: string[]; hint?: string };
+export const countryQuestion: Question = {
+  title: 'Which country are you currently based in?',
+  options: ['United Arab Emirates', 'Singapore', 'Vietnam', 'Indonesia', 'Other'],
+};
+export const interview: Question = {
+  title: 'Would you be open to a short follow-up interview about your career or entrepreneurial experiences?',
+  options: ['Yes', 'No'],
+};
+const career = {
+  name: 'Career Transition Programme',
+  duration: 'Proposed four-week, small-group programme',
+  features: [
+    'Guidance from an experienced industry mentor',
+    'A personalised career transition plan',
+    'A practical industry-relevant project',
+    'Individual feedback on your work',
+    'Assistance presenting your experience in your CV and interviews',
+  ],
+};
+const startup = {
+  name: 'Startup Growth & Validation Programme',
+  duration: 'Proposed six-week, small-group programme',
+  features: [
+    'Guidance from experienced business mentors',
+    'Practical customer and market research',
+    'Assistance developing pricing and marketing strategies',
+    'Support in testing a customer acquisition strategy',
+    'Regular feedback on business progress',
+  ],
+};
+const professionalQuestions: Question[] = [
   {
-    ...{
-      scenario: 'Career Transition',
-      text: 'Imagine you are planning to enter or transition into a role in consulting or fintech within the next six months. You want to develop relevant skills, gain industry exposure and improve your chances of securing your desired role.',
-    },
-    challenges: career,
-    name: 'Singapore',
-    currency: 'SGD',
-    prices: ['1–99', '100–249', '250–499', '500–999', '1,000+'],
-  },
-  {
-    ...{
-      scenario: 'MNC Career Development',
-      text: 'Imagine you are seeking an internship or a better professional role at a multinational company. You want to strengthen your professional profile, gain practical experience and improve your competitiveness in the UAE job market.',
-    },
-    challenges: career,
-    name: 'United Arab Emirates',
-    currency: 'AED',
-    prices: ['1–249', '250–499', '500–999', '1,000–1,999', '2,000+'],
-  },
-  {
-    ...{
-      scenario: 'Startup Development',
-      text: 'Imagine you have a business idea and want to turn it into a viable startup. You need to validate customer demand, develop a business model and prepare for launch or potential investment.',
-    },
-    challenges: startup,
-    name: 'Vietnam',
-    currency: 'VND',
-    prices: ['1–499K', '500K–999K', '1M–1.99M', '2M–4.99M', '5M+'],
-  },
-  {
-    ...{
-      scenario: 'Entrepreneurship',
-      text: 'Imagine you want to start your own business. You need to understand your customers, build a sustainable business model and launch your venture while managing limited initial resources.',
-    },
-    challenges: startup,
-    name: 'Indonesia',
-    currency: 'IDR',
-    prices: ['1–249K', '250K–499K', '500K–999K', '1M–1.99M', '2M+'],
-  },
-];
-
-export const questions = [
-  {
-    title: 'Which country do you currently live in?',
-    options: ['Singapore', 'United Arab Emirates', 'Vietnam', 'Indonesia', 'Other'],
-  },
-  {
-    title: 'What is your current professional status?',
+    title: 'How many years of full-time professional experience do you have?',
     options: [
-      'University student',
-      'Recent graduate',
-      'Working professional',
-      'Entrepreneur / Business owner',
+      'No full-time professional experience',
+      'Less than 2 years',
+      '2–4 years',
+      '5–7 years',
+      '8 or more years',
+    ],
+  },
+  {
+    title: 'Which best describes your career plans over the next 12 months?',
+    options: [
+      'Transition into strategy or management consulting',
+      'Transition into business analytics or a data-related role',
+      'Move into another industry or professional function',
+      'Progress into a more senior role within my current field',
+      'I am not planning any significant career change',
+      'I am unsure about my next career move',
+    ],
+  },
+  {
+    title: 'What is the biggest obstacle to achieving your next career goal?',
+    options: [
+      'Lack of relevant industry experience',
+      'Lack of practical skills or projects to demonstrate my abilities',
+      'Limited professional connections in my target industry',
+      'Difficulty identifying a suitable career path',
+      'Difficulty securing interviews or job opportunities',
+      'Limited access to effective career guidance',
+      'I do not face any major obstacles',
       'Other',
     ],
   },
   {
-    title: 'If you were pursuing this goal, where would you first seek support?',
+    title: 'Have you sought professional career development support in the past 12 months?',
     options: [
-      'Free online content and courses',
-      'University career services or incubation centres',
-      'Friends, alumni and personal networks',
-      'Independent professional mentors',
-      'Paid training or coaching companies',
-      'Professional associations or industry networks',
-    ],
-  },
-  { title: 'What would be your biggest challenge in this scenario?', options: [] },
-  {
-    title: 'Assuming the same price and duration, which four-week programme would you prefer?',
-    options: [
-      'Self-paced courses with weekly expert Q&A',
-      'Live group workshops led by industry experts',
-      'Personalised one-on-one mentoring',
-      'Practical project-based learning with group workshops and individual expert feedback',
-      'None of the above',
-    ],
-  },
-  {
-    title: 'What would most convince you to pay for a programme instead of using free alternatives?',
-    options: [
-      'A tangible outcome, such as a professional portfolio or validated business idea',
-      'Mentors with experience in my target industry and country',
-      'Personalised feedback and accountability',
-      'Access to professional or entrepreneurial networks',
-      'Recognised certification',
-      'Nothing - I would prefer free alternatives',
-    ],
-    max: 2,
-    exclusive: 'Nothing - I would prefer free alternatives',
-  },
-  {
-    title:
-      'If the programme and price were identical, through which organisation would you feel most comfortable enrolling?',
-    options: [
-      'My university or educational institution',
-      'A recognised local professional or entrepreneurship organisation',
-      'An international mentorship company directly',
-      'My employer',
-      'No preference',
-      'I would not enrol',
-    ],
-  },
-  {
-    title:
-      'What is the maximum amount you would pay for a four-week programme offering three live group workshops, one individual expert session and feedback on a practical project relevant to your goal?',
-    options: [],
-  },
-  {
-    title: 'Which payment arrangement would you most likely consider?',
-    options: [
-      'Paying the full programme fee myself',
-      'Paying in instalments',
-      'Paying a reduced fee with institutional sponsorship',
-      'Participating only if fully funded by a university, employer or sponsor',
-      'I would not participate',
-      'Unsure',
-    ],
-  },
-  {
-    title: 'How confident are you that you would make the same choices in real life?',
-    options: [
-      'Not at all confident',
-      'Slightly confident',
-      'Moderately confident',
-      'Very confident',
-      'Extremely confident',
+      'Yes, I used free or subsidised support and it met my needs.',
+      'Yes, I used free or subsidised support, but it did not fully meet my needs.',
+      'Yes, I paid for support and it met my needs.',
+      'Yes, I paid for support, but it did not fully meet my needs.',
+      'I explored available options but did not find a suitable programme.',
+      'I have not looked for such support.',
     ],
   },
 ];
-export function options(index: number, country?: string) {
+const businessQuestions: Question[] = [
+  {
+    title: 'Which best describes you?',
+    options: [
+      'University student',
+      'Recent university graduate',
+      'Working professional',
+      'Full-time entrepreneur',
+      'Other',
+    ],
+  },
+  {
+    title: 'What stage are you currently at in your entrepreneurial journey?',
+    options: [
+      'I intend to start a business within the next 12 months.',
+      'I have a business idea but have not developed a product or service.',
+      'I have developed a prototype or initial product.',
+      'I have launched a business but have few or no paying customers.',
+      'I have paying customers and am looking to grow.',
+      'I have no current plans to start or grow a business.',
+    ],
+  },
+  {
+    title: 'What is your biggest current challenge in starting or growing a business?',
+    options: [
+      'Validating whether customers want my product or service',
+      'Finding and acquiring paying customers',
+      'Accessing funding',
+      'Developing an effective marketing strategy',
+      'Understanding pricing and business finances',
+      'Finding experienced mentors',
+      'Building a product or technology',
+      'I do not face any major challenges',
+      'Other',
+    ],
+  },
+  {
+    title: 'Have you used entrepreneurship support services in the past 12 months?',
+    options: [
+      'Yes, I used free support and it met my needs.',
+      'Yes, I used free support, but it did not fully meet my needs.',
+      'Yes, I paid for support and it met my needs.',
+      'Yes, I paid for support, but it did not fully meet my needs.',
+      'I looked for support but could not find or access a suitable programme.',
+      'I have not looked for external support.',
+    ],
+    hint: 'Examples include university incubators, startup accelerators, government programmes and independent business mentors.',
+  },
+];
+const professionalDecision: Question[] = [
+  {
+    title:
+      'If you wanted to develop your career within the next 12 months, which option would you most likely choose?',
+    options: [
+      'Enrol in the described paid programme.',
+      'Participate only if my employer covers the cost.',
+      'Look for a free or subsidised career development programme instead.',
+      'Develop my skills independently using online resources.',
+      'I would need more information before deciding.',
+      'I would not pursue any programme currently.',
+    ],
+  },
+  {
+    title: 'What would be your biggest hesitation about paying for this programme?',
+    options: [
+      'The price is too high.',
+      'Free or subsidised alternatives are sufficient.',
+      'I would be unsure about the quality of the mentors.',
+      'I would prefer a provider with an established local reputation.',
+      'I would need proof of successful career outcomes from previous participants.',
+      'I would not have enough time to participate.',
+      'The programme would not address my needs.',
+      'I would have no major hesitation.',
+    ],
+  },
+];
+const businessDecision: Question[] = [
+  {
+    title:
+      'Which of the following options would you most likely choose to develop your business within the next six months?',
+    options: [
+      'Enrol in the described paid programme.',
+      'Participate only if my university or another institution covers the cost.',
+      'Apply for a suitable free incubation or entrepreneurship programme instead.',
+      'Develop my business independently without external support.',
+      'I would need more information before deciding.',
+      'I would not pursue any programme currently.',
+    ],
+  },
+  {
+    title: 'What would be your biggest hesitation about paying for this programme?',
+    options: [
+      'The price is too high.',
+      'Existing free programmes are sufficient.',
+      'I would be unsure about the quality of the mentors.',
+      'I would prefer mentors with experience in my local market.',
+      'I would need evidence of successful outcomes from previous founders.',
+      'I would rather spend the money directly on developing my business.',
+      'The programme would not address my needs.',
+      'I would have no major hesitation.',
+    ],
+  },
+];
+export const markets = [
+  {
+    name: countryQuestion.options[0],
+    programme: career,
+    price: 'AED 399',
+    local: {
+      title:
+        'If you have applied for roles in a different industry or professional function in the UAE, what has been your experience?',
+      options: [
+        'Employers expressed concerns about my lack of relevant experience.',
+        'Employers expressed concerns about my qualifications or technical skills.',
+        'I faced difficulties but received no specific feedback.',
+        'I did not face significant difficulties.',
+        'I have not applied for such roles.',
+      ],
+    },
+  },
+  {
+    name: countryQuestion.options[1],
+    programme: career,
+    price: 'SGD 149',
+    local: {
+      title:
+        'Which statement best describes your access to government-funded or subsidised career development programmes, such as SkillsFuture-supported programmes?',
+      options: [
+        'I am eligible and have used them.',
+        'I am eligible but have not used them.',
+        'I believe I am not eligible for them.',
+        'I am unsure about my eligibility.',
+        'I am unfamiliar with these programmes.',
+      ],
+    },
+  },
+  {
+    name: countryQuestion.options[2],
+    programme: startup,
+    price: 'VND 990,000',
+    local: {
+      title:
+        'During the past three months, have you had access to a mentor who personally helped you test your business idea, review customer feedback or improve your sales strategy?',
+      options: [
+        'Yes, I received regular practical guidance.',
+        'Yes, but the guidance was limited or occasional.',
+        'No, although I actively wanted such support.',
+        'No, and I have not looked for such support.',
+        'My business idea is not yet at that stage.',
+      ],
+    },
+  },
+  {
+    name: countryQuestion.options[3],
+    programme: startup,
+    price: 'IDR 599,000',
+    local: {
+      title:
+        'Which best describes your experience with university or government-supported entrepreneurship programmes, such as P2MW or similar initiatives?',
+      options: [
+        'I applied and received support.',
+        'I applied but did not receive support.',
+        'I am aware of these programmes but have not applied.',
+        'I am aware of them but believe I am not eligible.',
+        'I was previously unaware of these programmes.',
+      ],
+    },
+  },
+];
+export function pathFor(country: string): Question[] {
   const market = markets.find((m) => m.name === country);
-  if (index === 3) return market?.challenges ?? [];
-  if (index === 7) return market ? ['Free only', ...market.prices, 'Unsure'] : [];
-  return questions[index].options;
+  if (!market) return [countryQuestion];
+  const professional = market.programme === career;
+  return [
+    countryQuestion,
+    ...(professional ? professionalQuestions : businessQuestions),
+    market.local,
+    ...(professional ? professionalDecision : businessDecision),
+  ];
 }
-export function responseRow(id: string, answers: string[][]) {
-  const market = markets.find((m) => m.name === answers[0]?.[0]);
-  if (!market || answers.length !== questions.length) return null;
-
-  for (const [index, values] of answers.entries()) {
-    const { max: limit = 1, exclusive } = questions[index];
-    if (exclusive && values.includes(exclusive) && values.length > 1) return null;
-    const allowed = options(index, market.name);
-    if (
-      !values.length ||
-      values.length > limit ||
-      new Set(values).size !== values.length ||
-      !values.every((value) => allowed.includes(value))
-    )
-      return null;
-  }
-
-  const [
-    [country],
-    [status],
-    [support],
-    [challenge],
-    [programme],
-    benefits,
-    [channel],
-    [price],
-    [payment],
-    [confidence],
-  ] = answers;
-  // Preserve the deployed writer's 15 fields and the version marker in K.
+export function screenedOut(answers: string[]) {
+  const market = markets.find((m) => m.name === answers[0]);
+  if (!market) return true;
+  return market.programme === career
+    ? answers[1] === professionalQuestions[0].options[0]
+    : answers[2] === businessQuestions[1].options.at(-1);
+}
+export function responseRow(id: string, answers: string[], followUp: string, email: string) {
+  const market = markets.find((m) => m.name === answers[0]);
+  const path = pathFor(answers[0]);
+  if (
+    !market ||
+    screenedOut(answers) ||
+    answers.length !== 8 ||
+    !path.every((q, i) => q.options.includes(answers[i]))
+  )
+    return null;
+  if (!['', 'Yes', 'No'].includes(followUp) || (email && followUp !== 'Yes')) return null;
+  const [currency, price] = market.price.split(' ');
   return [
     id,
-    country === 'United Arab Emirates' ? 'UAE' : country,
-    market.scenario,
-    confidence,
-    status,
-    support,
-    challenge,
-    programme,
-    benefits[0],
-    benefits[1] ?? '',
-    'v4',
-    channel,
-    market.currency,
+    market.name === 'United Arab Emirates' ? 'UAE' : market.name,
+    market.programme.name,
+    ...answers.slice(1),
+    'v5',
+    currency,
     price,
-    payment,
+    followUp,
+    email,
   ];
 }
