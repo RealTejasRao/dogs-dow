@@ -4,6 +4,13 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 const config: NextConfig = {
   poweredByHeader: false,
   images: { remotePatterns: [{ hostname: 'images.unsplash.com' }, { hostname: 'res.cloudinary.com' }] },
+  async redirects() {
+    return [{
+      source: '/skilled-sapiens-sirvey-iim-guwahati',
+      destination: '/skilled-sapiens-survey-iim-guwahati',
+      permanent: true,
+    }];
+  },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

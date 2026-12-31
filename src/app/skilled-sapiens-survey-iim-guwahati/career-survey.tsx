@@ -39,7 +39,7 @@ export function CareerSurvey({
   const q = questions[step];
   const end = step === questions.length;
   const screened = step === -2;
-  const section = step < 3 ? 0 : step < 5 ? 1 : step < 8 ? 2 : 3;
+  const section = step < 2 ? 0 : step < 4 ? 1 : step < 7 ? 2 : 3;
   const last = step === questions.length - 1;
 
   if (step < 0 || end)
@@ -195,7 +195,7 @@ export function CareerSurvey({
             {step === 1 && market && (
               <div className="career-scenario" id="scenario">
                 <strong>
-                  {market.name} — {market.scenario}
+                  {market.name} - {market.scenario}
                 </strong>
                 <p>{market.text}</p>
                 <p>Please answer the following questions considering this scenario.</p>
@@ -213,7 +213,7 @@ export function CareerSurvey({
             <p className="lab-question-intro" id="career-help" aria-live="polite">
               {q.max
                 ? `Select up to two. ${selected.length} selected.`
-                : step === 8
+                : step === 7
                   ? `Choose one amount in ${market?.currency}.`
                   : 'Choose one option.'}
             </p>

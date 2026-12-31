@@ -18,14 +18,14 @@ afterEach(() => {
 test.each(markets)('only accepts $name brackets and records currency', ({ name, currency, prices }) => {
   const a = answers.slice();
   a[0] = [name];
-  a[4] = [options(4, name)[0]];
+  a[3] = [options(3, name)[0]];
   for (const price of ['Free only', ...prices, 'Unsure']) {
-    a[8] = [price];
+    a[7] = [price];
     const row = responseRow(id, a);
     expect(row).toHaveLength(15);
-    expect(row?.slice(-3)).toEqual([currency, price, a[9][0]]);
+    expect(row?.slice(-3)).toEqual([currency, price, a[8][0]]);
   }
-  a[8] = [name === 'Vietnam' ? '2M+' : '5M+'];
+  a[7] = [name === 'Vietnam' ? '2M+' : '5M+'];
   expect(responseRow(id, a)).toBeNull();
 });
 test('rejects ineligible or invalid entries and isolates previews', async () => {
@@ -35,7 +35,7 @@ test('rejects ineligible or invalid entries and isolates previews', async () => 
   expect((await submit(answers, false)).status).toBe(400);
   for (const country of ['India', 'Other'])
     expect((await submit([[country], ...answers.slice(1)])).status).toBe(400);
-  for (const i of [3, 4, 6, 7]) {
+  for (const i of [2, 3, 5, 6, 9]) {
     const a = answers.slice();
     a[i] = options(i, 'Singapore').slice(0, (questions[i].max ?? 1) + 1);
     expect((await submit(a)).status).toBe(400);
@@ -47,29 +47,29 @@ test('rejects ineligible or invalid entries and isolates previews', async () => 
   expect(await (await submit(answers)).json()).toEqual({ ok: true, preview: true });
   expect(send).not.toHaveBeenCalled();
 });
-test('maps scenario relevance and payment to v3 without mixing country paths', () => {
+test('maps scenario confidence and payment to v4 without mixing country paths', () => {
   const a = answers.slice();
-  a[6] = options(6).slice(0, 2);
-  for (const relevance of options(1)) {
-    a[1] = [relevance];
+  a[5] = options(5).slice(0, 2);
+  for (const confidence of options(9)) {
+    a[9] = [confidence];
     expect(responseRow(id, a)).toEqual([
       id,
       'Singapore',
       'Career Transition',
-      relevance,
+      confidence,
+      a[1][0],
       a[2][0],
       a[3][0],
       a[4][0],
-      a[5][0],
-      ...a[6],
-      'v3',
-      a[7][0],
+      ...a[5],
+      'v4',
+      a[6][0],
       'SGD',
       'Free only',
-      a[9][0],
+      a[8][0],
     ]);
   }
-  a[4] = [options(4, 'Indonesia')[0]];
+  a[3] = [options(3, 'Indonesia')[0]];
   expect(responseRow(id, a)).toBeNull();
 });
 test('production requires confirmation and reuses the row ID on retry', async () => {

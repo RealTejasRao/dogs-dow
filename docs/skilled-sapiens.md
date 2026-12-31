@@ -1,8 +1,12 @@
 # Skilled Sapiens survey
 
-Open `/skilled-sapiens-sirvey-iim-guwahati`. Local and preview builds validate submissions without sending answers to Google. The production page stays closed until both server variables are configured.
+Open `/skilled-sapiens-survey-iim-guwahati`. Local and preview builds validate submissions without sending answers to Google. The production page stays closed until both server variables are configured.
 
-## Current scenario survey
+## Current survey
+
+[Survey v4](https://docs.google.com/spreadsheets/d/1Gk3Glf5cyHx6kML4Mq6ARZaDpdt8Pavq1JTb8JpXLwg/edit#gid=9723147) displays rows marked v4 in column K. Column D holds Q10 confidence in making the same choices in real life. Keep this separate from the earlier relevance measure.
+
+## Archived v3 survey
 
 Use [Survey v3](https://docs.google.com/spreadsheets/d/1Gk3Glf5cyHx6kML4Mq6ARZaDpdt8Pavq1JTb8JpXLwg/edit#gid=9723146). The hidden Responses tab feeds this view through the version marker in K. Preserve both tabs and the formula in A2. Column D records the exact Q2 answer. Report active, considering, past and purely hypothetical respondents separately when comparing willingness to pay. Country determines the scenario, challenge set and currency. The writer stores United Arab Emirates as UAE.
 

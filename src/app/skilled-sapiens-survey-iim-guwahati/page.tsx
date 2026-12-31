@@ -7,7 +7,7 @@ import './career.css';
 
 export const metadata = {
   ...pageMetadata(
-    '/skilled-sapiens-sirvey-iim-guwahati',
+    '/skilled-sapiens-survey-iim-guwahati',
     'Career & Entrepreneurship Development',
     description,
   ),

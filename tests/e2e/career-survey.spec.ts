@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-const path = '/skilled-sapiens-sirvey-iim-guwahati';
+const path = '/skilled-sapiens-survey-iim-guwahati';
 test.beforeEach(async ({ page }) => {
   await page.goto(path);
   const consent = page.getByRole('checkbox', { name: /18 or older/ });
@@ -20,18 +20,25 @@ for (const [country, currency, price] of [
       await expect(page.getByText('Question ' + i + ' of 10')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (i === 2) await expect(page.locator('#scenario')).toContainText(country);
-      if (i === 5)
+      await expect(page.locator('.career')).not.toContainText('—');
+      if (i === 2)
+        await expect(page.locator('#career-title')).toHaveText('What is your current professional status?');
+      if (i === 10) {
+        await expect(page.locator('#career-title')).toContainText('same choices in real life');
+        await expect(choices).toHaveCount(5);
+      }
+      if (i === 4)
         await expect(choices.first()).toContainText(
           ['SGD', 'AED'].includes(currency) ? 'target industry' : 'startup mentors',
         );
       if (i === 1) await choices.filter({ hasText: country }).click();
-      else if (i === 9) {
+      else if (i === 8) {
         await expect(page.locator('#career-help')).toContainText(currency);
         await choices.filter({ hasText: price }).click();
       } else {
-        const n = i === 7 ? 2 : 1;
+        const n = i === 6 ? 2 : 1;
         for (let j = 0; j < n; j++) await choices.nth(j).click();
-        if (i === 7) await expect(choices.nth(n).locator('input')).toBeDisabled();
+        if (i === 6) await expect(choices.nth(n).locator('input')).toBeDisabled();
         if (n > 1) {
           await choices.last().click();
           await expect(choices.locator('input:checked')).toHaveCount(1);

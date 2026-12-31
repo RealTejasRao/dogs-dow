@@ -65,15 +65,6 @@ export const questions = [
     options: ['Singapore', 'United Arab Emirates', 'Vietnam', 'Indonesia', 'Other'],
   },
   {
-    title: 'How closely does this scenario relate to your actual situation?',
-    options: [
-      'I am actively pursuing a similar goal',
-      'I am considering a similar goal within the next 12 months',
-      'I have pursued a similar goal previously',
-      'I am answering purely hypothetically',
-    ],
-  },
-  {
     title: 'What is your current professional status?',
     options: [
       'University student',
@@ -113,10 +104,10 @@ export const questions = [
       'Personalised feedback and accountability',
       'Access to professional or entrepreneurial networks',
       'Recognised certification',
-      'Nothing — I would prefer free alternatives',
+      'Nothing - I would prefer free alternatives',
     ],
     max: 2,
-    exclusive: 'Nothing — I would prefer free alternatives',
+    exclusive: 'Nothing - I would prefer free alternatives',
   },
   {
     title:
@@ -146,11 +137,21 @@ export const questions = [
       'Unsure',
     ],
   },
+  {
+    title: 'How confident are you that you would make the same choices in real life?',
+    options: [
+      'Not at all confident',
+      'Slightly confident',
+      'Moderately confident',
+      'Very confident',
+      'Extremely confident',
+    ],
+  },
 ];
 export function options(index: number, country?: string) {
   const market = markets.find((m) => m.name === country);
-  if (index === 4) return market?.challenges ?? [];
-  if (index === 8) return market ? ['Free only', ...market.prices, 'Unsure'] : [];
+  if (index === 3) return market?.challenges ?? [];
+  if (index === 7) return market ? ['Free only', ...market.prices, 'Unsure'] : [];
   return questions[index].options;
 }
 export function responseRow(id: string, answers: string[][]) {
@@ -172,7 +173,6 @@ export function responseRow(id: string, answers: string[][]) {
 
   const [
     [country],
-    [relevance],
     [status],
     [support],
     [challenge],
@@ -181,20 +181,21 @@ export function responseRow(id: string, answers: string[][]) {
     [channel],
     [price],
     [payment],
+    [confidence],
   ] = answers;
   // Preserve the deployed writer's 15 fields and the version marker in K.
   return [
     id,
     country === 'United Arab Emirates' ? 'UAE' : country,
     market.scenario,
-    relevance,
+    confidence,
     status,
     support,
     challenge,
     programme,
     benefits[0],
     benefits[1] ?? '',
-    'v3',
+    'v4',
     channel,
     market.currency,
     price,
