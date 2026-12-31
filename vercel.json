@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm exec --yes --package=\"$(node -p 'require(\"./package.json\").packageManager')\" -- npm ci",
+  "buildCommand": "npm exec --yes --package=\"$(node -p 'require(\"./package.json\").packageManager')\" -- npm run build"
+}

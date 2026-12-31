@@ -6,9 +6,10 @@ Production website for **https://dogsanddow.com**, built with Next.js App Router
 
 ## Run locally
 
-Requires Node.js 24; the runtime is pinned to the same major version in CI and Vercel.
+Use the Node.js version in `.node-version` and the npm version in `package.json` under `packageManager`. GitHub Actions and Cloudflare Workers Builds use both pins. Vercel manages the Node.js patch release within `engines.node` and uses the pinned npm for install and build through `vercel.json`.
 
 ```powershell
+npm install --global (node -p "require('./package.json').packageManager")
 npm ci
 Copy-Item .env.example .env.local
 npm run dev
