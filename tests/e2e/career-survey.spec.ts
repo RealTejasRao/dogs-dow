@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
-  await page.goto('/skilled-sapiens-survey-iim-guwahati');
+  await page.goto('/survey2');
   await expect(page.locator('.career')).not.toContainText(
     /Skilled Sapiens|Singapore|Vietnam|Indonesia|Emirates/,
   );

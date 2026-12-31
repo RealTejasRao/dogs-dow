@@ -6,7 +6,7 @@ import '../survey/audio-survey.css';
 import './career.css';
 
 export const metadata = {
-  ...pageMetadata('/skilled-sapiens-survey-iim-guwahati', title, description),
+  ...pageMetadata('/survey2', title, description),
   title: { absolute: title },
   robots: { index: false, follow: false },
 };

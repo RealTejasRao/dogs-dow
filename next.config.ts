@@ -5,11 +5,11 @@ const config: NextConfig = {
   poweredByHeader: false,
   images: { remotePatterns: [{ hostname: 'images.unsplash.com' }, { hostname: 'res.cloudinary.com' }] },
   async redirects() {
-    return [{
-      source: '/skilled-sapiens-sirvey-iim-guwahati',
-      destination: '/skilled-sapiens-survey-iim-guwahati',
+    return ['/skilled-sapiens-survey-iim-guwahati', '/skilled-sapiens-sirvey-iim-guwahati'].map((source) => ({
+      source,
+      destination: '/survey2',
       permanent: true,
-    }];
+    }));
   },
   async headers() {
     return [{ source: '/(.*)', headers: [

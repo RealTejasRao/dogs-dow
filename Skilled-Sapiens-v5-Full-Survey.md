@@ -1,6 +1,6 @@
 # Career Development & Entrepreneurship in Asia
 
-[Survey](https://www.dogsanddow.com/skilled-sapiens-survey-iim-guwahati) · [Private Survey v5 results](https://docs.google.com/spreadsheets/d/1Gk3Glf5cyHx6kML4Mq6ARZaDpdt8Pavq1JTb8JpXLwg/edit#gid=9723148)
+[Survey](https://www.dogsanddow.com/survey2) · [Private Survey v5 results](https://docs.google.com/spreadsheets/d/1Gk3Glf5cyHx6kML4Mq6ARZaDpdt8Pavq1JTb8JpXLwg/edit#gid=9723148)
 
 We are conducting academic research to understand the career development and entrepreneurship needs of individuals across Asia. This survey takes approximately 2–3 minutes. Responses will be used for research purposes only.
 

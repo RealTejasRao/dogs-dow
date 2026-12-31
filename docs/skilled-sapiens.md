@@ -1,6 +1,6 @@
 # Skilled Sapiens survey
 
-Open `/skilled-sapiens-survey-iim-guwahati`. Local and preview builds validate submissions without sending answers to Google. The production page stays closed until both server variables are configured.
+Open `/survey2`. Local and preview builds validate submissions without sending answers to Google. The production page stays closed until both server variables are configured.
 
 ## Survey v5
 
