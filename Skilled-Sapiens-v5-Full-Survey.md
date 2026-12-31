@@ -10,6 +10,17 @@ We are conducting academic research to understand the career development and ent
 
 Select **Start** after confirming eligibility. Each required question accepts one choice. **Continue** advances and **Back** revisits the previous answer. Changing country clears all later answers. If no answer is selected, the prompt reads “Choose an option to continue.”
 
+## How the four paths work
+
+| Country | Early exit after Q1 | Q6 topic | Q7 offer |
+| --- | --- | --- | --- |
+| United Arab Emirates | Q2, no full-time experience | Applying for roles in a different field | Four weeks, AED 399 |
+| Singapore | Q2, no full-time experience | Eligibility for subsidised programmes | Four weeks, SGD 149 |
+| Vietnam | Q3, no plans to start or grow a business | Access to practical mentoring | Six weeks, VND 990,000 |
+| Indonesia | Q3, no plans to start or grow a business | Access to university or government support | Six weeks, IDR 599,000 |
+
+Only **Other** in Q1 ends the survey immediately. Choosing **Other** for professional status or a challenge continues the survey. Choosing less than two years or eight or more years of experience also continues. All eligible paths end with the optional interview invitation.
+
 ## Country screening
 
 ### Q1. Which country are you currently based in?
@@ -261,6 +272,28 @@ Proposed six-week, small-group programme · Vietnam sees VND 990,000 and Indones
 Only Yes reveals “Email address (optional)”. The notice reads “If you provide an email, it will be stored with your answers and used only to arrange a research interview.” Clearing the answer or switching to No clears the email.
 
 Choose **Submit response**. While saving, the button reads “Saving…”. On success, respondents see “Time is precious. Thank you for sharing yours :)” and “Your response has been recorded.” A failed confirmation allows retry with the same ID.
+
+## Google Sheets column guide
+
+| Column | Exact header | Value |
+| --- | --- | --- |
+| A | `response_id` | Random ID generated when the survey starts and reused on retry |
+| B | `country` | Q1, with United Arab Emirates stored as `UAE` |
+| C | `programme` | Programme name assigned by country |
+| D | `q2_experience_or_status` | Full-time experience or professional status |
+| E | `q3_plan_or_stage` | Career plan or business stage |
+| F | `q4_main_challenge` | Main obstacle or challenge |
+| G | `q5_previous_support` | Experience with support in the past year |
+| H | `q6_local_experience` | Country-specific answer |
+| I | `q7_programme_choice` | Preferred action after seeing the offer |
+| J | `q8_hesitation` | Biggest hesitation about paying |
+| K | `survey_version` | `v5` |
+| L | `currency` | `AED`, `SGD`, `VND` or `IDR` |
+| M | `proposed_price` | Fixed price shown, stored as text including any comma |
+| N | `interview_interest` | `Yes`, `No` or an empty cell |
+| O | `interview_email` | Optional email with consent, otherwise empty |
+
+**Interpreting Q7.** The amount in M is the price each person saw. Use I to distinguish willingness to enrol at that price from sponsorship, free alternatives, independent learning, uncertainty and no participation.
 
 ## Storage
 
